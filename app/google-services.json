@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "397003675696",
+    "project_id": "my-account-774f2",
+    "storage_bucket": "my-account-774f2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:397003675696:android:d5b54420f22416de84f5f5",
+        "android_client_info": {
+          "package_name": "com.dipappdevlopment.myaccount"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHqlV-3QluAQXpgt4IkR_6fbPUMIhNhtE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

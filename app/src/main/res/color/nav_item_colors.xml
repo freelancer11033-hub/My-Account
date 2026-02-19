@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- সিলেক্ট করা অবস্থায় (Active) -->
+    <item android:color="@color/colorPrimary" android:state_checked="true" />
+    <!-- নরমাল অবস্থায় (Inactive) -->
+    <item android:color="@color/text_secondary" />
+</selector>

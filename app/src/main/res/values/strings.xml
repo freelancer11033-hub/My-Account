@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">My Account</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Google Login Client ID (আপনার টা থাকলে সেটা থাকবে) -->
+    <string name="GoogleLogin_Client_ID">397003675696-r5useu9qd5dn8q47qpgbh8ug02k7pcnm.apps.googleusercontent.com</string>
+
+
+    <!-- AdMob Test IDs (Development এর জন্য) -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <string name="banner_ad_unit_id">ca-app-pub-3940256099942544/6300978111</string>
+    <string name="interstitial_ad_unit_id">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="native_ad_unit_id">ca-app-pub-3940256099942544/1033173712</string>
+
+
+</resources>

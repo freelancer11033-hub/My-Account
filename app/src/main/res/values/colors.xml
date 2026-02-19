@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Basic Colors -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- App Brand Colors (Modern Blue Theme) -->
+    <!-- অ্যাপের মেইন কালার (হেডার বা বাটনের জন্য) -->
+    <color name="colorPrimary">#1E88E5</color>
+    <!-- স্ট্যাটাস বার এর জন্য একটু ডার্ক কালার -->
+    <color name="colorPrimaryDark">#1565C0</color>
+    <!-- হাইলাইট বা ফ্লোটিং বাটনের জন্য -->
+    <color name="colorAccent">#42A5F5</color>
+
+    <!-- Background Colors -->
+    <!-- পুরো অ্যাপের ব্যাকগ্রাউন্ড (হালকা ছাই রঙ চোখের জন্য ভালো) -->
+    <color name="background_app">#F5F6FA</color>
+    <!-- কার্ড ভিউ বা বক্সের ব্যাকগ্রাউন্ড -->
+    <color name="card_background">#FFFFFF</color>
+
+    <!-- Transaction Colors -->
+    <!-- জমার জন্য সুন্দর সবুজ (Income) -->
+    <color name="green_income">#00C853</color>
+    <!-- খরচের জন্য সুন্দর লাল (Expense) -->
+    <color name="red_expense">#FF5252</color>
+    <!-- নিউট্রাল বা ওয়ার্নিং এর জন্য -->
+    <color name="yellow_warning">#FFB74D</color>
+
+    <!-- Text Colors -->
+    <!-- প্রধান লেখার কালার (পুরো কালো না, গাঢ় ছাই) -->
+    <color name="text_primary">#263238</color>
+    <!-- ছোট লেখার কালার -->
+    <color name="text_secondary">#78909C</color>
+    <!-- ইনপুট ফিল্ডের হিন্ট টেক্সট -->
+    <color name="text_hint">#B0BEC5</color>
+
+    <!-- Button & Ripples -->
+    <color name="button_text_color">#FFFFFF</color>
+    <color name="ripple_effect">#E0E0E0</color>
+    <color name="colorShimmer">#E0E0E0</color>
+
+
+
+</resources>

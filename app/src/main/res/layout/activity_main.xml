@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app"
+    tools:context=".activity.MainActivity">
+
+    <!-- 1. Top Toolbar -->
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/actionbar_home" />
+
+    <!-- 2. Main Content Area (Fragment Container) -->
+    <!-- এটি টুলবারের নিচে এবং নেভিগেশনের উপরে থাকবে -->
+    <FrameLayout
+        android:id="@+id/framelayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/bottomnavigation"
+        android:layout_below="@+id/toolBar" />
+
+    <!-- 3. Bottom Navigation View (Modern Style) -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomnavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@color/white"
+        app:elevation="@dimen/_15sdp"
+        app:itemIconTint="@color/nav_item_colors"
+        app:itemTextColor="@color/nav_item_colors"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/buttom_nav_item" />
+
+    <!--
+       app:elevation -> সুন্দর শ্যাডো দিবে।
+       app:itemIconTint -> আমাদের বানানো কালার ফাইলটি ব্যবহার করবে।
+       app:labelVisibilityMode -> লেখার স্টাইল ঠিক রাখবে।
+    -->
+
+</RelativeLayout>

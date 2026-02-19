@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:background="@color/background_app">
+
+    <!-- Custom Toolbar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/colorPrimary"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="15dp">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/back_icon"
+            android:padding="2dp"
+            app:tint="@color/white"/>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Transaction History"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginStart="15dp"/>
+
+        <!-- Date Filter Icon -->
+        <ImageView
+            android:id="@+id/btnFilterDate"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/debit_calender_icon"
+            android:padding="4dp"
+            android:layout_marginEnd="15dp"/>
+        <!-- Use ic_calendar icon -->
+
+        <!-- Download PDF Icon -->
+        <ImageView
+            android:id="@+id/btnDownloadPdf"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/save"
+            android:padding="4dp"/>
+        <!-- Use ic_download icon -->
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvDateRange"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Showing: All Time"
+        android:gravity="center"
+        android:padding="8dp"
+        android:background="#E0E0E0"
+        android:textSize="12sp"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvAllTransactions"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
+</LinearLayout>

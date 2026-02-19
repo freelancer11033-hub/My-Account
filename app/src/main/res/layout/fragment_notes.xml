@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app"
+    tools:context=".activity.NoteBook">
+
+    <!-- 1. Search Bar Section -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/searchCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_12sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_marginBottom="@dimen/_5sdp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="@dimen/_20sdp"
+        app:cardElevation="@dimen/_3sdp"
+        app:strokeColor="@color/transparent"
+        app:strokeWidth="0dp">
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/searchView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            app:defaultQueryHint="Search your notes..."
+            app:iconifiedByDefault="false"
+            app:queryBackground="@android:color/transparent" />
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 2. Main List (RecyclerView) -->
+    <!-- clipToPadding="false" ব্যবহার করা হয়েছে যাতে শেষের আইটেম FAB এর নিচে না পড়ে -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyleView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/searchCard"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/_5sdp"
+        android:paddingBottom="@dimen/_80sdp"
+        tools:listitem="@layout/activity_note_item" />
+    <!-- Note: activity_note_item হলো আগের দেওয়া নোট আইটেম লেআউট নাম -->
+
+    <!-- 3. Empty State (No Data) -->
+    <!-- এটি মাঝখানে থাকবে এবং ডাটা না থাকলে জাভা কোড দিয়ে VISIBLE করবেন -->
+    <LinearLayout
+        android:id="@+id/emptyStateLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <!-- Placeholder Icon (Note/Clipboard Icon) -->
+        <ImageView
+            android:layout_width="@dimen/_60sdp"
+            android:layout_height="@dimen/_60sdp"
+            android:alpha="0.5"
+            android:src="@drawable/ic_launcher_foreground"
+            app:tint="@color/text_hint" />
+        <!-- আপনার কাছে যদি কোনো 'clipboard' বা 'empty_box' আইকন থাকে সেটা এখানে দিবেন -->
+
+        <TextView
+            android:id="@+id/tvResult"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="sans-serif-medium"
+            android:text="No Notes Found!"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/_14ssp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_2sdp"
+            android:text="Tap the + button to create one"
+            android:textColor="@color/text_hint"
+            android:textSize="@dimen/_10ssp" />
+
+    </LinearLayout>
+
+    <!-- 4. Floating Action Button (FAB) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/floatingActionButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:layout_marginBottom="@dimen/_20sdp"
+        android:src="@drawable/add_note"
+        app:backgroundTint="@color/colorPrimary"
+        app:borderWidth="0dp"
+        app:elevation="@dimen/_6sdp"
+        app:fabSize="normal"
+        app:tint="@color/white" />
+
+</RelativeLayout>

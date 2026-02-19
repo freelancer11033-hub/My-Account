@@ -1,0 +1,102 @@
+plugins {
+    alias(libs.plugins.android.application)
+    id 'com.google.gms.google-services'
+}
+
+android {
+    namespace 'com.dipappdevlopment.myaccount'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.dipappdevlopment.myaccount"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // Java Only Support
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // ⚠️ খুব গুরুত্বপূর্ণ (Compose বন্ধ)
+    buildFeatures {
+        viewBinding true
+    }
+}
+
+dependencies {
+
+    // Basic UI
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.activity
+    implementation libs.constraintlayout
+
+    testImplementation libs.junit
+    androidTestImplementation libs.ext.junit
+    androidTestImplementation libs.espresso.core
+
+    // SDP / SSP
+    implementation libs.sdp.android
+    implementation libs.ssp.android
+
+    // ROOM DATABASE
+    def room_version = "2.6.1"
+    implementation "androidx.room:room-runtime:$room_version"
+    annotationProcessor "androidx.room:room-compiler:$room_version"
+
+    // GLIDE
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+
+    // FIREBASE
+    implementation platform('com.google.firebase:firebase-bom:33.11.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-database'
+    implementation 'com.google.firebase:firebase-storage'
+    implementation 'com.google.firebase:firebase-firestore'
+
+    // GOOGLE LOGIN
+    implementation "androidx.credentials:credentials:1.5.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.5.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.0.0"
+
+    // FACEBOOK LOGIN
+    implementation 'com.facebook.android:facebook-login:latest.release'
+
+    // ADMOB
+    implementation 'com.google.android.gms:play-services-ads:24.9.0'
+
+    // BILLING
+    implementation 'com.android.billingclient:billing:8.3.0'
+
+    // CHART
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+
+    // PROFILE IMAGE
+    implementation 'de.hdodenhof:circleimageview:3.1.0'
+
+    // RICH EDITOR
+    implementation 'jp.wasabeef:richeditor-android:2.0.0'
+
+    // Biometric
+    implementation 'androidx.biometric:biometric:1.1.0'
+
+    // Billing
+    implementation 'com.android.billingclient:billing:6.1.0'
+
+
+
+}

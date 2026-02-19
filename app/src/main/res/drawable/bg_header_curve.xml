@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 1. Main Gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#1A73E8"
+                android:endColor="#9C27B0"
+                android:angle="45"/>
+        </shape>
+    </item>
+
+    <!-- 2. Dark Overlay Wave (Raised Higher) -->
+    <item android:top="@dimen/_40sdp">
+        <vector
+            android:width="@dimen/_360sdp"
+            android:height="@dimen/_220sdp"
+            android:viewportWidth="360"
+            android:viewportHeight="220">
+
+            <path
+                android:fillColor="#33000000"
+                android:pathData="
+                            M0,60
+                            C60,130 150,50 180,50
+                            C240,70 300,130 360,60
+                            L360,220
+                            L0,220
+                            Z"/>
+
+        </vector>
+    </item>
+
+    <!-- 3. Bottom White Curve (Less Deep, More Natural) -->
+    <item android:top="@dimen/_80sdp">
+        <vector
+            android:width="@dimen/_360sdp"
+            android:height="@dimen/_220sdp"
+            android:viewportWidth="360"
+            android:viewportHeight="220">
+
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="
+                    M0,180
+                    C120,200 240,200 360,180
+                    L360,220
+                    L0,220
+                    Z"/>
+        </vector>
+    </item>
+
+</layer-list>
