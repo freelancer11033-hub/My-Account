@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- কার্ডের ব্যাকগ্রাউন্ড কালার সাদা -->
+    <solid android:color="#FFFFFF"/>
+
+    <!-- কোণাগুলো গোল করার জন্য (SDP ব্যবহার করা হয়েছে) -->
+    <corners android:radius="@dimen/_8sdp"/>
+</shape>

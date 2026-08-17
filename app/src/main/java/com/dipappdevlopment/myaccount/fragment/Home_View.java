@@ -4,6 +4,8 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -15,6 +17,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,14 +29,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.dipappdevlopment.myaccount.R;
 import com.dipappdevlopment.myaccount.activity.TrangactionView;
-import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdLoader;
 import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.gms.ads.FullScreenContentCallback;
+import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -52,6 +55,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
@@ -66,19 +70,19 @@ public class Home_View extends Fragment {
     CircleImageView headerProfileImage;
     TextView tvUserNameHeader, tvNetBalance, tvTotalIn, tvTotalOut;
 
-    // Data Lists (Mixed for Ads & Books)
+    // Data Lists
     List<Object> displayList = new ArrayList<>();
     List<HashMap<String, Object>> originalBookList = new ArrayList<>();
     HomeBookAdapter adapter;
 
     SharedPreferences sharedPreferences;
 
-    // AdMob & Premium Logic
-    NativeAd mNativeAd; // List এর জন্য
-    InterstitialAd mInterstitialAd; // Book Open এর জন্য
+    // Ads & Premium
+    NativeAd mNativeAd;
+    InterstitialAd mInterstitialAd;
     boolean isPremiumUser = false;
 
-    // SharedPreferences Constants
+    // Prefs Keys
     private static final String PREF_NAME = "UserPrefs";
     private static final String KEY_NAME = "userName";
     private static final String KEY_PHOTO = "userPhoto";
@@ -112,16 +116,16 @@ public class Home_View extends Fragment {
         adapter = new HomeBookAdapter(displayList);
         hRecylerView.setAdapter(adapter);
 
-        // 1. Premium Check & Ad Load
+        // Check Premium & Load Data
         checkPremiumStatusAndLoad();
 
-        // 2. Add Book Button (Limit Check included)
         hvFloatingActionButton.setOnClickListener(v -> checkLimitAndAddBook());
 
         return mView;
     }
 
-    // ================== PREMIUM & AD LOADING ==================
+    // ================== PREMIUM & ADS ==================
+
     private void checkPremiumStatusAndLoad() {
         if (currentUserId == null) return;
 
@@ -131,46 +135,38 @@ public class Home_View extends Fragment {
                         isPremiumUser = Boolean.TRUE.equals(snapshot.getBoolean("isPremium"));
                     }
 
-                    // ফ্রি ইউজার হলে অ্যাড লোড করো
                     if (!isPremiumUser) {
                         MobileAds.initialize(getContext(), status -> {});
-                        loadNativeAd(); // লিস্টের জন্য
-                        loadInterstitialAd(); // বই ওপেন করার জন্য
+                        loadNativeAd();
+                        loadInterstitialAd();
                     }
-
                     loadBooksAndCalculateTotals();
                 })
                 .addOnFailureListener(e -> loadBooksAndCalculateTotals());
     }
 
     private void loadNativeAd() {
-        // Test ID (Replace in Release)
         AdLoader adLoader = new AdLoader.Builder(getContext(), getString(R.string.native_ad_unit_id))
                 .forNativeAd(nativeAd -> {
                     mNativeAd = nativeAd;
                     prepareDisplayList();
-                })
-                .build();
+                }).build();
         adLoader.loadAd(new AdRequest.Builder().build());
     }
 
     private void loadInterstitialAd() {
         AdRequest adRequest = new AdRequest.Builder().build();
-        // Test ID
         InterstitialAd.load(getContext(), getString(R.string.interstitial_ad_unit_id), adRequest,
                 new InterstitialAdLoadCallback() {
                     @Override
-                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        mInterstitialAd = interstitialAd;
-                    }
+                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) { mInterstitialAd = interstitialAd; }
                     @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        mInterstitialAd = null;
-                    }
+                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) { mInterstitialAd = null; }
                 });
     }
 
-    // ================== DATA LOADING & DASHBOARD ==================
+    // ================== DATA & DASHBOARD ==================
+
     private void loadBooksAndCalculateTotals() {
         if (currentUserId == null) return;
         firestore.collection("Users").document(currentUserId).collection("Books")
@@ -219,13 +215,13 @@ public class Home_View extends Fragment {
     private void updateDashboard(double in, double out) {
         String symbol = sharedPreferences.getString(KEY_CURRENCY, "৳");
         double net = in - out;
-
         tvTotalIn.setText("+ " + symbol + " " + String.format("%.0f", in));
         tvTotalOut.setText("- " + symbol + " " + String.format("%.0f", out));
         tvNetBalance.setText(symbol + " " + String.format("%.0f", net));
     }
 
-    // ================== BOOK CREATION (LIMIT 5) ==================
+    // ================== OPERATIONS (ADD/OPEN) ==================
+
     private void checkLimitAndAddBook() {
         if (!isPremiumUser && originalBookList.size() >= 5) {
             showPremiumDialog();
@@ -235,14 +231,10 @@ public class Home_View extends Fragment {
     }
 
     private void showPremiumDialog() {
-        new AlertDialog.Builder(getContext())
-                .setTitle("Limit Reached")
-                .setMessage("Free users can create up to 5 books.\n\nUpgrade to Premium for Unlimited Books & No Ads!")
-                .setPositiveButton("Upgrade", (dialog, which) -> {
-                    Toast.makeText(getContext(), "Payment System Coming Soon!", Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        new AlertDialog.Builder(getContext()).setTitle("Limit Reached")
+                .setMessage("Upgrade to Premium for Unlimited Books!")
+                .setPositiveButton("Upgrade", (dialog, which) -> Toast.makeText(getContext(), "Coming Soon", Toast.LENGTH_SHORT).show())
+                .setNegativeButton("Cancel", null).show();
     }
 
     private void showAddBookDialog() {
@@ -273,29 +265,15 @@ public class Home_View extends Fragment {
         bookData.put("isLocked", false);
 
         String newBookId = firestore.collection("Users").document(currentUserId).collection("Books").document().getId();
-
-        firestore.collection("Users").document(currentUserId).collection("Books").document(newBookId)
-                .set(bookData)
-                .addOnSuccessListener(aVoid -> {
-                    // Success callback
-                });
+        firestore.collection("Users").document(currentUserId).collection("Books").document(newBookId).set(bookData);
 
         dialog.dismiss();
         showAdAndNavigate(newBookId, bookName);
     }
 
-    // ================== BOOK OPENING & AD LOGIC ==================
     private void showAdAndNavigate(String bookId, String bookName) {
-        // নতুন বই তৈরি হলে এই মেথড কল হয়
-        // অথবা বই ওপেন করার সময় showAdAndOpenBook কল হয় (নিচে আছে)
-        // দুই ক্ষেত্রেই লজিক একই, তাই একই মেথড ব্যবহার করা হলো।
-        showAdAndOpenBook(bookId, bookName);
-    }
-
-    private void showAdAndOpenBook(String bookId, String bookName) {
         if (!isPremiumUser && mInterstitialAd != null) {
             mInterstitialAd.show(getActivity());
-
             mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback() {
                 @Override
                 public void onAdDismissedFullScreenContent() {
@@ -303,11 +281,7 @@ public class Home_View extends Fragment {
                     mInterstitialAd = null;
                     loadInterstitialAd();
                 }
-
-                @Override
-                public void onAdFailedToShowFullScreenContent(AdError adError) {
-                    openBook(bookId, bookName);
-                }
+                @Override public void onAdFailedToShowFullScreenContent(AdError adError) { openBook(bookId, bookName); }
             });
         } else {
             openBook(bookId, bookName);
@@ -321,14 +295,13 @@ public class Home_View extends Fragment {
         startActivity(intent);
     }
 
-    // ================== HELPER METHODS (User Data, Pin, Rename) ==================
+    // ================== HELPER METHODS ==================
+
     private void loadUserDataLocally() {
         String savedName = sharedPreferences.getString(KEY_NAME, "Your Book");
         String savedPhoto = sharedPreferences.getString(KEY_PHOTO, "");
         tvUserNameHeader.setText(savedName);
-        if (!savedPhoto.isEmpty()) {
-            Glide.with(getContext()).load(savedPhoto).placeholder(R.drawable.ic_launcher_background).into(headerProfileImage);
-        }
+        if (!savedPhoto.isEmpty()) Glide.with(getContext()).load(savedPhoto).placeholder(R.drawable.ic_launcher_background).into(headerProfileImage);
     }
 
     private void fetchUserDataFromFirestore() {
@@ -354,64 +327,39 @@ public class Home_View extends Fragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Security Check");
         builder.setMessage("Enter PIN to continue");
-
         final EditText input = new EditText(getContext());
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setGravity(Gravity.CENTER);
         input.setMaxEms(4);
         builder.setView(input);
-
         builder.setPositiveButton("Confirm", (dialog, which) -> {
-            String enteredPin = input.getText().toString().trim();
+            String pin = input.getText().toString().trim();
             String savedPin = sharedPreferences.getString(KEY_PIN, "");
-
-            if (enteredPin.equals(savedPin)) {
-                if (type.equals("OPEN")) {
-                    showAdAndOpenBook(id, name);
-                } else if (type.equals("UNLOCK")) {
-                    updateLockStatus(id, false, "Books");
-                }
-            } else {
-                Toast.makeText(getContext(), "Wrong PIN!", Toast.LENGTH_SHORT).show();
-            }
+            if (pin.equals(savedPin)) {
+                if (type.equals("OPEN")) showAdAndNavigate(id, name);
+                else if (type.equals("UNLOCK")) updateLockStatus(id, false);
+            } else Toast.makeText(getContext(), "Wrong PIN!", Toast.LENGTH_SHORT).show();
         });
-
-        builder.setNegativeButton("Cancel", null);
-        builder.show();
+        builder.setNegativeButton("Cancel", null).show();
     }
 
     private void showRenameDialog(String id, String oldName) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle("Rename Book");
-
+        builder.setTitle("Rename");
         final EditText input = new EditText(getContext());
         input.setText(oldName);
-        input.setHint("Enter new name");
         builder.setView(input);
-
         builder.setPositiveButton("Update", (dialog, which) -> {
-            String newName = input.getText().toString().trim();
-            if (!newName.isEmpty()) {
-                firestore.collection("Users").document(currentUserId)
-                        .collection("Books").document(id)
-                        .update("bookName", newName)
-                        .addOnSuccessListener(aVoid -> Toast.makeText(getContext(), "Renamed Successfully", Toast.LENGTH_SHORT).show());
-            }
+            firestore.collection("Users").document(currentUserId).collection("Books").document(id)
+                    .update("bookName", input.getText().toString().trim());
         });
-
-        builder.setNegativeButton("Cancel", null);
-        builder.show();
+        builder.setNegativeButton("Cancel", null).show();
     }
 
-    private void updateLockStatus(String id, boolean lock, String collection) {
-        firestore.collection("Users").document(currentUserId)
-                .collection(collection).document(id)
+    private void updateLockStatus(String id, boolean lock) {
+        firestore.collection("Users").document(currentUserId).collection("Books").document(id)
                 .update("isLocked", lock)
-                .addOnSuccessListener(a -> {
-                    String msg = lock ? "Locked Successfully" : "Unlocked Successfully";
-                    Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
-                })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to update lock", Toast.LENGTH_SHORT).show());
+                .addOnSuccessListener(a -> Toast.makeText(getContext(), lock ? "Locked" : "Unlocked", Toast.LENGTH_SHORT).show());
     }
 
     // ================== ADAPTER CLASS ==================
@@ -424,12 +372,10 @@ public class Home_View extends Fragment {
 
         @Override
         public int getItemViewType(int position) {
-            if (list.get(position) instanceof NativeAd) return TYPE_AD;
-            return TYPE_BOOK;
+            return (list.get(position) instanceof NativeAd) ? TYPE_AD : TYPE_BOOK;
         }
 
-        @NonNull
-        @Override
+        @NonNull @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             if (viewType == TYPE_AD) {
                 View view = LayoutInflater.from(getContext()).inflate(R.layout.item_native_ad, parent, false);
@@ -449,27 +395,32 @@ public class Home_View extends Fragment {
             } else {
                 HashMap<String, Object> item = (HashMap<String, Object>) list.get(position);
                 BookViewHolder bookHolder = (BookViewHolder) holder;
-
                 String title = (String) item.get("bookName");
                 String bookId = (String) item.get("bookId");
                 Boolean isLocked = (Boolean) item.get("isLocked");
                 if (isLocked == null) isLocked = false;
 
-                SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
                 Object ts = item.get("timestamp");
-                String dateStr = (ts != null) ? sdf.format(new Date((Long) ts)) : "";
+                long timestamp = (ts instanceof Long) ? (long) ts : 0;
+                SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault());
+                String dateStr = (timestamp != 0) ? sdf.format(new Date(timestamp)) : "";
 
                 bookHolder.tvHomeBookName.setText(title);
                 bookHolder.tvHomeTime.setText("Created: " + dateStr);
 
-                // Lock Icon Logic (XML এ আইডি থাকলে আনকমেন্ট কর5ুন)
-                // if (isLocked) bookHolder.ivLockStatus.setVisibility(View.VISIBLE);
-                // else bookHolder.ivLockStatus.setVisibility(View.GONE);
+                // --- First Letter Icon Logic ---
+                if (title != null && !title.isEmpty()) {
+                    bookHolder.tvFirstLetter.setText(title.substring(0, 1).toUpperCase());
+                    int color = getMatColor(title);
+                    GradientDrawable bg = (GradientDrawable) bookHolder.iconContainer.getBackground();
+                    bg.setColor(color);
+                }
 
+                // --- Click Listeners ---
                 boolean finalIsLocked = isLocked;
                 bookHolder.bookItem.setOnClickListener(v -> {
                     if (finalIsLocked) showPinDialog(bookId, title, "OPEN");
-                    else showAdAndOpenBook(bookId, title); // Interstitial Ad Logic
+                    else showAdAndNavigate(bookId, title);
                 });
 
                 bookHolder.homePopupMenu.setOnClickListener(v -> {
@@ -486,11 +437,10 @@ public class Home_View extends Fragment {
                             showRenameDialog(bookId, title);
                         } else if (id == R.id.action_lock) {
                             String pin = sharedPreferences.getString("APP_PIN", "");
-                            if (pin.isEmpty()) {
-                                Toast.makeText(getContext(), "Set PIN in Profile first!", Toast.LENGTH_SHORT).show();
-                            } else {
+                            if (pin.isEmpty()) Toast.makeText(getContext(), "Set PIN in Profile first!", Toast.LENGTH_SHORT).show();
+                            else {
                                 if (finalIsLocked) showPinDialog(bookId, null, "UNLOCK");
-                                else updateLockStatus(bookId, true, "Books");
+                                else updateLockStatus(bookId, true);
                             }
                         }
                         return false;
@@ -502,51 +452,49 @@ public class Home_View extends Fragment {
 
         @Override public int getItemCount() { return list.size(); }
 
+        // --- Color Generator ---
+        private int getMatColor(String typeColor) {
+            int returnColor = Color.GRAY;
+            int arrayId = getResources().getIdentifier("mdcolor_500", "array", getActivity().getPackageName());
+            if (arrayId != 0) {
+                int[] colors = getResources().getIntArray(arrayId);
+                int index = Math.abs(typeColor.hashCode()) % colors.length;
+                returnColor = colors[index];
+            }
+            return returnColor;
+        }
+
         class BookViewHolder extends RecyclerView.ViewHolder {
-            TextView tvHomeBookName, tvHomeTime;
-            ImageView homePopupMenu, ivLockStatus;
+            TextView tvHomeBookName, tvHomeTime, tvFirstLetter;
+            ImageView homePopupMenu;
             MaterialCardView bookItem;
+            RelativeLayout iconContainer;
             public BookViewHolder(@NonNull View itemView) {
                 super(itemView);
                 tvHomeBookName = itemView.findViewById(R.id.tvHomeBookName);
                 tvHomeTime = itemView.findViewById(R.id.tvHomeTime);
+                tvFirstLetter = itemView.findViewById(R.id.tvFirstLetter);
+                iconContainer = itemView.findViewById(R.id.iconContainer);
                 bookItem = itemView.findViewById(R.id.bookItem);
                 homePopupMenu = itemView.findViewById(R.id.homePopupMenu);
-                //ivLockStatus = itemView.findViewById(R.id.ivLockStatus); // Make sure XML has this ID
             }
         }
-
         class AdViewHolder extends RecyclerView.ViewHolder {
             NativeAdView adView;
-            public AdViewHolder(@NonNull View itemView) {
-                super(itemView);
-                adView = itemView.findViewById(R.id.nativeAdView);
-            }
+            public AdViewHolder(View v) { super(v); adView = v.findViewById(R.id.nativeAdView); }
         }
-
         private void populateNativeAdView(NativeAd nativeAd, NativeAdView adView) {
             adView.setHeadlineView(adView.findViewById(R.id.ad_headline));
             adView.setBodyView(adView.findViewById(R.id.ad_body));
             adView.setCallToActionView(adView.findViewById(R.id.ad_call_to_action));
             adView.setIconView(adView.findViewById(R.id.ad_app_icon));
-
             ((TextView) adView.getHeadlineView()).setText(nativeAd.getHeadline());
-
             if (nativeAd.getBody() == null) adView.getBodyView().setVisibility(View.INVISIBLE);
-            else {
-                adView.getBodyView().setVisibility(View.VISIBLE);
-                ((TextView) adView.getBodyView()).setText(nativeAd.getBody());
-            }
+            else { adView.getBodyView().setVisibility(View.VISIBLE); ((TextView) adView.getBodyView()).setText(nativeAd.getBody()); }
             if (nativeAd.getCallToAction() == null) adView.getCallToActionView().setVisibility(View.INVISIBLE);
-            else {
-                adView.getCallToActionView().setVisibility(View.VISIBLE);
-                ((Button) adView.getCallToActionView()).setText(nativeAd.getCallToAction());
-            }
+            else { adView.getCallToActionView().setVisibility(View.VISIBLE); ((Button) adView.getCallToActionView()).setText(nativeAd.getCallToAction()); }
             if (nativeAd.getIcon() == null) adView.getIconView().setVisibility(View.GONE);
-            else {
-                ((ImageView) adView.getIconView()).setImageDrawable(nativeAd.getIcon().getDrawable());
-                adView.getIconView().setVisibility(View.VISIBLE);
-            }
+            else { ((ImageView) adView.getIconView()).setImageDrawable(nativeAd.getIcon().getDrawable()); adView.getIconView().setVisibility(View.VISIBLE); }
             adView.setNativeAd(nativeAd);
         }
     }

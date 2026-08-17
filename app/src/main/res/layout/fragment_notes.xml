@@ -16,13 +16,14 @@
         android:layout_marginHorizontal="@dimen/_12sdp"
         android:layout_marginTop="@dimen/_10sdp"
         android:layout_marginBottom="@dimen/_5sdp"
-        app:cardBackgroundColor="@color/white"
+
         app:cardCornerRadius="@dimen/_20sdp"
         app:cardElevation="@dimen/_3sdp"
         app:strokeColor="@color/transparent"
         app:strokeWidth="0dp">
 
         <androidx.appcompat.widget.SearchView
+            app:backgroundTint="@color/black"
             android:id="@+id/searchView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

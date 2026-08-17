@@ -14,24 +14,43 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import java.util.List;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.Fragment;
 
+// Google Billing Imports
+import com.android.billingclient.api.AcknowledgePurchaseParams;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.ProductDetailsResponseListener;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.PurchasesUpdatedListener;
+import com.android.billingclient.api.QueryProductDetailsParams;
+
 import com.bumptech.glide.Glide;
 import com.dipappdevlopment.myaccount.R;
 import com.dipappdevlopment.myaccount.activity.LogIn;
+import com.dipappdevlopment.myaccount.activity.MainActivity;
+import com.google.android.material.card.MaterialCardView;
+import com.google.common.collect.ImmutableList;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.List; // এই লাইনটি জরুরি
 
 import de.hdodenhof.circleimageview.CircleImageView;
 
@@ -41,19 +60,25 @@ public class Profile extends Fragment {
     private CircleImageView profileImage;
     private TextView userName, userEmail;
     private AppCompatButton btnEditProfile, logoutButton;
+    private MaterialCardView btnGoPremium;
 
-    // Quick Info Views
+    // Quick Info
     private TextView tvTotalTrans, tvTotalIncome, tvTotalExpense;
 
-    // Settings Buttons (LinearLayouts)
+    // Settings Buttons
     private LinearLayout btnAppLock, btnForgotPin, btnCurrency, btnNotification, btnShare, btnPrivacy, btnRateUs, btnDeleteAccount;
     private SwitchCompat switchBiometric, switchDarkMode;
 
-    // Firebase & Storage
+    // Firebase
     private FirebaseAuth firebaseAuth;
     private FirebaseFirestore firestore;
     private FirebaseUser currentUser;
     private SharedPreferences sharedPreferences;
+
+    // Billing Variables
+    private BillingClient billingClient;
+    private ProductDetails productDetails;
+    private static final String PRODUCT_ID = "premium_lifetime"; // প্লে কনসোলের প্রোডাক্ট আইডির সাথে মিল থাকতে হবে
 
     // Constants
     private static final String PREF_NAME = "UserPrefs";
@@ -66,7 +91,6 @@ public class Profile extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View sView = inflater.inflate(R.layout.fragment_profile, container, false);
 
-        // --- 1. Init Firebase ---
         firebaseAuth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         currentUser = firebaseAuth.getCurrentUser();
@@ -74,106 +98,203 @@ public class Profile extends Fragment {
             sharedPreferences = getActivity().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         }
 
-        // --- 2. Init Views ---
+        // 1. Google Billing চালু করা
+        initBillingClient();
+
         initViews(sView);
 
-        // --- 3. Load Data ---
         if (currentUser != null) {
             loadUserProfile();
-            calculateQuickInfo(); // লাইভ ক্যালকুলেশন
+            calculateQuickInfo();
         }
 
-        // --- 4. Load Switch States ---
         if (sharedPreferences != null) {
             switchBiometric.setChecked(sharedPreferences.getBoolean(KEY_BIOMETRIC, false));
             switchDarkMode.setChecked(sharedPreferences.getBoolean(KEY_DARK_MODE, false));
         }
 
-        // --- 5. Click Listeners ---
         setupClickListeners();
 
         return sView;
     }
 
+    // ================== GOOGLE PLAY BILLING LOGIC ==================
+
+    private void initBillingClient() {
+        PendingPurchasesParams pendingPurchasesParams = PendingPurchasesParams.newBuilder()
+                .enableOneTimeProducts()
+                .build();
+
+        billingClient = BillingClient.newBuilder(requireContext())
+                .setListener(purchasesUpdatedListener)
+                .enablePendingPurchases(pendingPurchasesParams)
+                .build();
+
+        connectGooglePlayBilling();
+    }
+
+    private void connectGooglePlayBilling() {
+        billingClient.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(@NonNull BillingResult billingResult) {
+                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    queryProductDetails();
+                }
+            }
+            @Override
+            public void onBillingServiceDisconnected() {
+                // কানেকশন কেটে গেলে আবার চেষ্টা করবে
+                connectGooglePlayBilling();
+            }
+        });
+    }
+
+    private void queryProductDetails() {
+        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+                .setProductList(ImmutableList.of(
+                        QueryProductDetailsParams.Product.newBuilder()
+                                .setProductId(PRODUCT_ID)
+                                .setProductType(BillingClient.ProductType.INAPP)
+                                .build()))
+                .build();
+
+        /*
+        // এখানে সরাসরি লিসেনার ব্যবহার করা হয়েছে যাতে List এরর না আসে
+        billingClient.queryProductDetailsAsync(params, new ProductDetailsResponseListener() {
+            @Override
+            public void onProductDetailsResponse(@NonNull BillingResult billingResult, @NonNull List<ProductDetails> productDetailsList) {
+                if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK
+                        && productDetailsList != null
+                        && !productDetailsList.isEmpty()) {
+
+                    productDetails = productDetailsList.get(0);
+                }
+            }
+        });
+
+         */
+
+
+
+
+    }
+
+
+
+
+    private final PurchasesUpdatedListener purchasesUpdatedListener = (billingResult, purchases) -> {
+        if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+            for (Purchase purchase : purchases) {
+                handlePurchase(purchase);
+            }
+        } else if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
+            Toast.makeText(getContext(), "Payment Canceled", Toast.LENGTH_SHORT).show();
+        }
+    };
+
+    private void handlePurchase(Purchase purchase) {
+        if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+            if (!purchase.isAcknowledged()) {
+                AcknowledgePurchaseParams acknowledgePurchaseParams =
+                        AcknowledgePurchaseParams.newBuilder()
+                                .setPurchaseToken(purchase.getPurchaseToken())
+                                .build();
+
+                billingClient.acknowledgePurchase(acknowledgePurchaseParams, billingResult -> {
+                    if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                        updateUserToPremium();
+                    }
+                });
+            }
+        }
+    }
+
+    private void launchPurchaseFlow() {
+        if (productDetails != null) {
+            BillingFlowParams flowParams = BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(ImmutableList.of(
+                            BillingFlowParams.ProductDetailsParams.newBuilder()
+                                    .setProductDetails(productDetails)
+                                    .build()))
+                    .build();
+            billingClient.launchBillingFlow(requireActivity(), flowParams);
+        } else {
+            Toast.makeText(getContext(), "Google Billing connecting... Try again in a few seconds.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void updateUserToPremium() {
+        if (currentUser == null) return;
+        firestore.collection("Users").document(currentUser.getUid())
+                .update("isPremium", true)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(getContext(), "Premium Activated! Ads Removed 👑", Toast.LENGTH_LONG).show();
+                    // অ্যাপ রিস্টার্ট দেওয়া হচ্ছে অ্যাড সরানোর জন্য
+                    startActivity(new Intent(getContext(), MainActivity.class));
+                    getActivity().finish();
+                });
+    }
+
+    // ================== CLICK LISTENERS & UI ==================
+
     private void initViews(View view) {
-        // Header
         profileImage = view.findViewById(R.id.profileImage);
         userName = view.findViewById(R.id.userName);
         userEmail = view.findViewById(R.id.userEmail);
         btnEditProfile = view.findViewById(R.id.btnEditProfile);
+        logoutButton = view.findViewById(R.id.logoutButton);
+        btnGoPremium = view.findViewById(R.id.btnGoPremium);
 
-        // Quick Info IDs (XML এ এই ID গুলো থাকতে হবে)
         tvTotalTrans = view.findViewById(R.id.tvTotalTrans);
         tvTotalIncome = view.findViewById(R.id.tvIncomeVal);
         tvTotalExpense = view.findViewById(R.id.tvExpenseVal);
 
-        // Security Section
         btnAppLock = view.findViewById(R.id.btnAppLock);
         switchBiometric = view.findViewById(R.id.switchBiometric);
         btnForgotPin = view.findViewById(R.id.btnForgotPin);
-
-        // Preferences Section
         switchDarkMode = view.findViewById(R.id.switchDarkMode);
         btnCurrency = view.findViewById(R.id.btnCurrency);
         btnNotification = view.findViewById(R.id.btnNotification);
-
-        // Support Section
+        //btnShare = view.findViewById(R.id.btnShare);
         btnPrivacy = view.findViewById(R.id.btnPrivacy);
         btnRateUs = view.findViewById(R.id.btnRateUs);
-
-        // Danger & Logout
         btnDeleteAccount = view.findViewById(R.id.btnDeleteAccount);
-        logoutButton = view.findViewById(R.id.logoutButton);
     }
 
     private void setupClickListeners() {
-        // Edit Profile Placeholder
-        btnEditProfile.setOnClickListener(v -> Toast.makeText(getContext(), "Edit Profile Coming Soon!", Toast.LENGTH_SHORT).show());
+        // *** PREMIUM CLICK -> DIRECT GOOGLE BILLING ***
+        if (btnGoPremium != null) {
+            btnGoPremium.setOnClickListener(v -> launchPurchaseFlow());
+        }
 
-        // 1. Security PIN
         btnAppLock.setOnClickListener(v -> showSetPinDialog());
 
-        // 2. Biometric Switch
-        switchBiometric.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            sharedPreferences.edit().putBoolean(KEY_BIOMETRIC, isChecked).apply();
-            String status = isChecked ? "Enabled" : "Disabled";
-            Toast.makeText(getContext(), "Biometric Lock " + status, Toast.LENGTH_SHORT).show();
-        });
+        switchBiometric.setOnCheckedChangeListener((bv, isChecked) ->
+                sharedPreferences.edit().putBoolean(KEY_BIOMETRIC, isChecked).apply());
 
-        // 3. Forgot PIN
-        btnForgotPin.setOnClickListener(v -> showForgotPinDialog());
-
-        // 4. Dark Mode
-        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+        switchDarkMode.setOnCheckedChangeListener((bv, isChecked) -> {
             sharedPreferences.edit().putBoolean(KEY_DARK_MODE, isChecked).apply();
-            if (isChecked) AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-            else AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+            AppCompatDelegate.setDefaultNightMode(isChecked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
         });
 
-        // 5. Currency Change
         btnCurrency.setOnClickListener(v -> showCurrencyDialog());
 
-        // 6. Notification Settings
-        btnNotification.setOnClickListener(v -> {
-            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-            intent.putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName());
-            startActivity(intent);
-        });
+        btnNotification.setOnClickListener(v ->
+                startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName())));
 
-        // 7. Privacy Policy
-        btnPrivacy.setOnClickListener(v -> openPrivacyPolicy());
+        if (btnShare != null) btnShare.setOnClickListener(v -> shareApp());
+        if (btnPrivacy != null) btnPrivacy.setOnClickListener(v -> openPrivacyPolicy());
+        if (btnRateUs != null) btnRateUs.setOnClickListener(v -> rateApp());
 
-        // 8. Rate Us
-        btnRateUs.setOnClickListener(v -> rateApp());
-
-        // 9. Delete Account
         btnDeleteAccount.setOnClickListener(v -> showDeleteConfirmationDialog());
+        logoutButton.setOnClickListener(v -> performLogout());
 
-        // 10. Logout
-        logoutButton.setOnClickListener(view -> performLogout());
+        if(btnEditProfile != null) {
+            btnEditProfile.setOnClickListener(v -> Toast.makeText(getContext(), "Coming Soon", Toast.LENGTH_SHORT).show());
+        }
     }
 
-    // ================== DATA LOADING ==================
+    // ================== HELPER METHODS ==================
 
     private void loadUserProfile() {
         firestore.collection("Users").document(currentUser.getUid()).get()
@@ -182,11 +303,9 @@ public class Profile extends Fragment {
                         String name = documentSnapshot.getString("name");
                         String email = documentSnapshot.getString("email");
                         String photoUrl = documentSnapshot.getString("profilePic");
-
                         if (name != null) userName.setText(name);
                         if (email != null) userEmail.setText(email);
-
-                        if (photoUrl != null && !photoUrl.isEmpty() && getContext() != null) {
+                        if (photoUrl != null && !photoUrl.isEmpty() && profileImage != null) {
                             Glide.with(getContext()).load(photoUrl).placeholder(R.drawable.ic_launcher_background).into(profileImage);
                         }
                     }
@@ -194,29 +313,21 @@ public class Profile extends Fragment {
     }
 
     private void calculateQuickInfo() {
-        // সব বইয়ের টোটাল হিসাব করে Quick Info তে দেখানো
         firestore.collection("Users").document(currentUser.getUid()).collection("Books")
-                .get().addOnSuccessListener(queryDocumentSnapshots -> {
-                    double totalIn = 0;
-                    double totalOut = 0;
-                    int transCount = queryDocumentSnapshots.size(); // বইয়ের সংখ্যা দেখাচ্ছি (Transaction গুনতে হলে আরও ডিপ ক্যোয়ারি লাগবে)
-
-                    for (DocumentSnapshot doc : queryDocumentSnapshots) {
+                .get().addOnSuccessListener(qs -> {
+                    double totalIn = 0; double totalOut = 0;
+                    for (DocumentSnapshot doc : qs) {
                         Double in = doc.getDouble("totalIn");
                         Double out = doc.getDouble("totalOut");
                         if(in != null) totalIn += in;
                         if(out != null) totalOut += out;
                     }
-
-                    String currency = sharedPreferences.getString(KEY_CURRENCY, "৳");
-
-                    if(tvTotalIncome != null) tvTotalIncome.setText(currency + " " + String.format("%.0f", totalIn));
-                    if(tvTotalExpense != null) tvTotalExpense.setText(currency + " " + String.format("%.0f", totalOut));
-                    if(tvTotalTrans != null) tvTotalTrans.setText(String.valueOf(transCount));
+                    String cur = sharedPreferences.getString(KEY_CURRENCY, "৳");
+                    if(tvTotalIncome!=null) tvTotalIncome.setText(cur + String.format("%.0f", totalIn));
+                    if(tvTotalExpense!=null) tvTotalExpense.setText(cur + String.format("%.0f", totalOut));
+                    if(tvTotalTrans!=null) tvTotalTrans.setText(String.valueOf(qs.size()));
                 });
     }
-
-    // ================== DIALOGS ==================
 
     private void showSetPinDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
@@ -226,102 +337,75 @@ public class Profile extends Fragment {
         input.setGravity(Gravity.CENTER);
         input.setMaxEms(4);
         builder.setView(input);
-
         builder.setPositiveButton("Save", (dialog, which) -> {
             String pin = input.getText().toString().trim();
             if (pin.length() == 4) {
                 sharedPreferences.edit().putString(KEY_PIN, pin).apply();
                 Toast.makeText(getContext(), "PIN Saved!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(getContext(), "Must be 4 digits", Toast.LENGTH_SHORT).show();
-            }
+            } else Toast.makeText(getContext(), "Must be 4 digits", Toast.LENGTH_SHORT).show();
         });
-        builder.setNegativeButton("Cancel", null);
-        builder.show();
+        builder.setNegativeButton("Cancel", null).show();
     }
 
     private void showForgotPinDialog() {
-        new AlertDialog.Builder(getContext())
-                .setTitle("Reset PIN")
-                .setMessage("To reset PIN, you must Logout. Proceed?")
-                .setPositiveButton("Yes, Logout", (dialog, which) -> {
+        new AlertDialog.Builder(getContext()).setTitle("Reset PIN")
+                .setMessage("Login again to reset PIN. Logout now?")
+                .setPositiveButton("Yes", (dialog, which) -> {
                     sharedPreferences.edit().remove(KEY_PIN).apply();
                     performLogout();
-                })
-                .setNegativeButton("Cancel", null).show();
+                }).setNegativeButton("No", null).show();
     }
 
     private void showCurrencyDialog() {
         String[] currencies = {"Taka (৳)", "Dollar ($)", "Rupee (₹)", "Euro (€)"};
-        new AlertDialog.Builder(getContext())
-                .setTitle("Select Currency")
+        new AlertDialog.Builder(getContext()).setTitle("Select Currency")
                 .setItems(currencies, (dialog, which) -> {
-                    String symbol = "৳";
-                    switch (which) {
-                        case 1: symbol = "$"; break;
-                        case 2: symbol = "₹"; break;
-                        case 3: symbol = "€"; break;
-                    }
+                    String symbol = which == 0 ? "৳" : which == 1 ? "$" : which == 2 ? "₹" : "€";
                     sharedPreferences.edit().putString(KEY_CURRENCY, symbol).apply();
-                    Toast.makeText(getContext(), "Currency set to " + symbol, Toast.LENGTH_SHORT).show();
-                    calculateQuickInfo(); // রিফ্রেশ UI
+                    Toast.makeText(getContext(), "Set to " + symbol, Toast.LENGTH_SHORT).show();
+                    calculateQuickInfo();
                 }).show();
     }
 
     private void showDeleteConfirmationDialog() {
-        new AlertDialog.Builder(getContext())
-                .setTitle("Delete Account?")
-                .setMessage("Are you sure? This will permanently delete ALL data.\n\nThis action cannot be undone.")
+        new AlertDialog.Builder(getContext()).setTitle("Delete Account")
+                .setMessage("Are you sure? This is permanent.")
                 .setPositiveButton("Delete", (dialog, which) -> deleteUserAccount())
-                .setNegativeButton("Cancel", null)
-                .setIcon(android.R.drawable.ic_dialog_alert)
-                .show();
+                .setNegativeButton("Cancel", null).show();
     }
 
     private void deleteUserAccount() {
         if (currentUser == null) return;
         ProgressDialog pd = new ProgressDialog(getContext());
-        pd.setMessage("Deleting Account...");
+        pd.setMessage("Deleting...");
         pd.show();
-
         firestore.collection("Users").document(currentUser.getUid()).delete()
                 .addOnSuccessListener(aVoid -> currentUser.delete().addOnSuccessListener(aVoid1 -> {
                     pd.dismiss();
                     sharedPreferences.edit().clear().apply();
                     performLogout();
-                    Toast.makeText(getContext(), "Account Deleted", Toast.LENGTH_SHORT).show();
-                }).addOnFailureListener(e -> {
-                    pd.dismiss();
-                    Toast.makeText(getContext(), "Please re-login to delete account.", Toast.LENGTH_LONG).show();
-                })).addOnFailureListener(e -> pd.dismiss());
+                }));
     }
-
-    // ================== HELPER METHODS ==================
 
     private void performLogout() {
         firebaseAuth.signOut();
-        Intent intent = new Intent(getContext(), LogIn.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        if(getActivity() != null) getActivity().finish();
+        startActivity(new Intent(getContext(), LogIn.class));
+        if(getActivity()!=null) getActivity().finish();
+    }
+
+    private void shareApp() {
+        Intent share = new Intent(Intent.ACTION_SEND);
+        share.setType("text/plain");
+        share.putExtra(Intent.EXTRA_TEXT, "Check this app: https://play.google.com/store/apps/details?id=" + requireActivity().getPackageName());
+        startActivity(Intent.createChooser(share, "Share"));
     }
 
     private void rateApp() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + requireContext().getPackageName())));
-        } catch (Exception e) {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + requireContext().getPackageName())));
-        }
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + requireActivity().getPackageName()))); }
+        catch (Exception e) { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + requireActivity().getPackageName()))); }
     }
 
     private void openPrivacyPolicy() {
-        // এখানে আপনার পলিসি লিংক দিবেন
-        String url = "https://www.google.com";
-        Intent i = new Intent(Intent.ACTION_VIEW);
-        i.setData(Uri.parse(url));
-        startActivity(i);
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://google.com")));
     }
-
-
-
 }

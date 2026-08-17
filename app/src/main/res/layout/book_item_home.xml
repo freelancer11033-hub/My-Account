@@ -29,20 +29,24 @@
             android:orientation="horizontal"
             android:padding="@dimen/_10sdp">
 
-            <!-- 1. Book Icon Container (Visual Appeal) -->
+            <!-- 1. DYNAMIC ICON CONTAINER -->
             <RelativeLayout
+                android:id="@+id/iconContainer"
                 android:layout_width="@dimen/_35sdp"
                 android:layout_height="@dimen/_35sdp"
-                android:background="@drawable/circle_bg_light_blue"
+                android:background="@drawable/circle_shape"
                 android:gravity="center">
 
-                <!-- ডিফল্ট আইকন হিসেবে ic_launcher_foreground বা আপনার অ্যাপের লোগো দিতে পারেন -->
-                <!-- আপনার যদি 'ic_book' আইকন থাকে তবে সেটি দিন -->
-                <ImageView
-                    android:layout_width="@dimen/_18sdp"
-                    android:layout_height="@dimen/_18sdp"
-                    android:src="@drawable/ic_launcher_foreground"
-                    app:tint="@color/colorPrimary" />
+                <!-- আগে এখানে ImageView ছিল, এখন TextView দিলাম -->
+                <TextView
+                    android:id="@+id/tvFirstLetter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="A"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_16ssp"
+                    android:textStyle="bold"
+                    android:textAllCaps="true"/>
             </RelativeLayout>
 
             <!-- 2. Text Info (Middle) -->
@@ -60,7 +64,7 @@
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
-                    android:text="Personal Expenses"
+                    android:text="Book Name"
                     android:textColor="@color/text_primary"
                     android:textSize="@dimen/_12ssp"
                     android:textStyle="bold" />
