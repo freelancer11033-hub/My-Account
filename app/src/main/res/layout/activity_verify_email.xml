@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="30dp"
+    android:background="#F8FAFF">
+
+    <ImageView
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:src="@android:drawable/ic_dialog_email"
+        app:tint="@color/colorPrimary" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ইমেইল ভেরিফাই করুন"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginTop="20dp"
+        android:textColor="#333"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="আমরা আপনার ইমেইলে একটি ভেরিফিকেশন লিঙ্ক পাঠিয়েছি। লিঙ্কে ক্লিক করার পর নিচের বাটনে চাপ দিন।"
+        android:textAlignment="center"
+        android:layout_marginTop="10dp"
+        android:textColor="#666"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnIHaveVerified"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="আমি ভেরিফাই করেছি"
+        android:layout_marginTop="40dp"
+        app:cornerRadius="15dp"/>
+
+    <TextView
+        android:id="@+id/btnResendEmail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="লিঙ্ক পাননি? আবার পাঠান"
+        android:textColor="@color/colorPrimary"
+        android:layout_marginTop="20dp"
+        android:textStyle="bold"/>
+
+</LinearLayout>

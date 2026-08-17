@@ -17,6 +17,15 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    packaging {
+        resources {
+            excludes += "/META-INF/LICENSE.md"
+            excludes += "/META-INF/NOTICE.md"
+            excludes += "/META-INF/LICENSE-SPEC.md"
+            excludes += "/META-INF/NOTICE"
+            excludes += "/META-INF/LICENSE"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
@@ -37,6 +46,8 @@ android {
 }
 
 dependencies {
+    implementation libs.activity.ktx
+
 
     // Basic UI
     implementation libs.appcompat
@@ -96,6 +107,18 @@ dependencies {
 
     // Billing
     implementation 'com.android.billingclient:billing:6.1.0'
+
+
+
+    // OTP Pin View এর জন্য (ঐচ্ছিক কিন্তু সুন্দর দেখায়)
+    //implementation 'com.github.ChaosLeung:PinView:1.4.4'
+
+    // JavaMail API (ইমেইল পাঠানোর জন্য)
+    implementation 'com.sun.mail:android-mail:1.6.8'
+    implementation 'com.sun.mail:android-activation:1.6.8'
+
+
+
 
 
 

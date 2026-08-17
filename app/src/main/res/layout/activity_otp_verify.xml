@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp"
+    android:background="#F8FAFF">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Verification Code"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#333"/>
+
+    <TextView
+        android:id="@+id/tvEmailInfo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Code sent to: email@example.com"
+        android:textColor="#666"/>
+
+    <!-- OTP Boxes -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+        <EditText android:id="@+id/otp1" style="@style/OtpBoxStyle" />
+        <EditText android:id="@+id/otp2" style="@style/OtpBoxStyle" />
+        <EditText android:id="@+id/otp3" style="@style/OtpBoxStyle" />
+        <EditText android:id="@+id/otp4" style="@style/OtpBoxStyle" />
+        <EditText android:id="@+id/otp5" style="@style/OtpBoxStyle" />
+        <EditText android:id="@+id/otp6" style="@style/OtpBoxStyle" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvTimer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="আবার পাঠানো যাবে: 60s"
+        android:textColor="#FF5722"
+        android:textStyle="bold" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVerify"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="VERIFY NOW"
+        android:layout_marginTop="30dp"
+        android:textStyle="bold" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnResend"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="RESEND CODE"
+        android:layout_marginTop="10dp" />
+
+</LinearLayout>

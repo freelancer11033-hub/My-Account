@@ -2,56 +2,53 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F6FA"
+    android:background="#F8FAFF"
     tools:context=".activity.LogIn">
 
-    <!-- 1. Top Gradient Background -->
+    <!-- Top Aesthetic Header -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_220sdp"
+        android:layout_height="@dimen/_240sdp"
         android:background="@drawable/bg_login_header" />
 
-    <!-- 2. Header Title & Icon -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingTop="@dimen/_30sdp">
+        android:paddingTop="@dimen/_40sdp">
 
         <ImageView
-            android:layout_width="@dimen/_60sdp"
-            android:layout_height="@dimen/_60sdp"
-            android:src="@drawable/ic_launcher_foreground"
+            android:layout_width="@dimen/_70sdp"
+            android:layout_height="@dimen/_70sdp"
+            android:src="@drawable/ic_app_logo"
             app:tint="@color/white" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_5sdp"
-            android:fontFamily="@font/dura"
-            android:text="Welcome Back"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="sans-serif-black"
+            android:text="My Account"
             android:textColor="@color/white"
-            android:textSize="@dimen/_22ssp"
-            android:textStyle="bold" />
+            android:textSize="@dimen/_24ssp" />
 
         <TextView
+
+            android:fontFamily="@font/sky"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sign in to continue"
-            android:textColor="#E0E0E0"
+            android:text="Securely manage your finance"
+            android:textColor="#D1D1D1"
             android:textSize="@dimen/_11ssp" />
-
     </LinearLayout>
 
-    <!-- 3. Floating Login Card -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="@dimen/_140sdp"
+        android:layout_marginTop="@dimen/_190sdp"
         android:fillViewport="true"
         android:scrollbars="none">
 
@@ -59,17 +56,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_20sdp"
-            android:paddingBottom="@dimen/_20sdp">
+            android:paddingHorizontal="@dimen/_22sdp">
 
-            <!-- The Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="@dimen/_15sdp"
-                app:cardElevation="@dimen/_8sdp"
-                app:strokeColor="@color/transparent">
+                app:cardCornerRadius="@dimen/_18sdp"
+                app:cardElevation="@dimen/_10sdp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -77,167 +71,117 @@
                     android:orientation="vertical"
                     android:padding="@dimen/_20sdp">
 
-                    <!-- Email Input -->
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Email"
-                        app:boxCornerRadiusBottomEnd="@dimen/_20sdp"
-                        app:boxCornerRadiusBottomStart="@dimen/_20sdp"
-                        app:boxCornerRadiusTopEnd="@dimen/_20sdp"
-                        app:boxCornerRadiusTopStart="@dimen/_20sdp"
-                        app:boxStrokeWidth="1dp"
-                        >
-
-                        <!--
-                           পরিবর্তন:
-                           ১. TextInputLayout এর height 'wrap_content' করা হয়েছে।
-                           ২. EditText এ paddingVertical '@dimen/_8sdp' দেওয়া হয়েছে।
-                           এতেই বক্সটি অটোমেটিক স্লিম এবং সুন্দর হবে।
-                        -->
+                        android:hint="Email Address"
+                        app:startIconDrawable="@drawable/ic_email"
+                        app:boxCornerRadiusBottomEnd="@dimen/_12sdp"
+                        app:boxCornerRadiusBottomStart="@dimen/_12sdp"
+                        app:boxCornerRadiusTopEnd="@dimen/_12sdp"
+                        app:boxCornerRadiusTopStart="@dimen/_12sdp">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/loginEmail"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textEmailAddress"
-                            android:paddingVertical="@dimen/_8sdp"
-                            android:textSize="@dimen/_11ssp" />
-
+                            android:inputType="textEmailAddress" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Password Input -->
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_12sdp"
                         android:hint="Password"
-                        app:boxCornerRadiusBottomEnd="@dimen/_20sdp"
-                        app:boxCornerRadiusBottomStart="@dimen/_20sdp"
-                        app:boxCornerRadiusTopEnd="@dimen/_20sdp"
-                        app:boxCornerRadiusTopStart="@dimen/_20sdp"
-                        app:boxStrokeWidth="1dp"
+                        app:startIconDrawable="@drawable/ic_lock"
                         app:endIconMode="password_toggle"
-                        >
+                        app:boxCornerRadiusBottomEnd="@dimen/_12sdp"
+                        app:boxCornerRadiusBottomStart="@dimen/_12sdp"
+                        app:boxCornerRadiusTopEnd="@dimen/_12sdp"
+                        app:boxCornerRadiusTopStart="@dimen/_12sdp">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/loginPass"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="textPassword"
-                            android:paddingVertical="@dimen/_8sdp"
-                            android:textSize="@dimen/_11ssp" />
-
+                            android:inputType="textPassword" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Forgot Password Link -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
                         android:layout_marginTop="@dimen/_8sdp"
                         android:text="Forgot Password?"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="@dimen/_10ssp"
+                        android:textColor="@color/colorPrimary"
                         android:textStyle="bold" />
 
-                    <!-- Login Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnLogin"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/_40sdp"
+                        android:layout_height="@dimen/_45sdp"
                         android:layout_marginTop="@dimen/_20sdp"
-                        android:backgroundTint="@color/colorPrimary"
                         android:text="LOG IN"
-                        android:textSize="@dimen/_12ssp"
-                        android:textStyle="bold"
-                        app:cornerRadius="@dimen/_20sdp"
-                        app:elevation="@dimen/_5sdp" />
+                        android:textSize="@dimen/_13ssp"
+                        app:cornerRadius="@dimen/_12sdp" />
 
                 </LinearLayout>
-
-
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 4. Footer Section -->
+            <!-- Social Login & Footer -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="@dimen/_20sdp">
+                android:layout_marginTop="@dimen/_20sdp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Or continue with"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="@dimen/_10ssp" />
+                    android:text="━ Or Continue With ━"
+                    android:textColor="#9E9E9E" />
 
-                <!-- Google Button -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/googleLoginCard"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_40sdp"
-                    android:layout_marginTop="@dimen/_10sdp"
+                    android:layout_height="@dimen/_42sdp"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    app:cardCornerRadius="@dimen/_12sdp"
+                    app:strokeColor="#E0E0E0"
+                    app:strokeWidth="1dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:foreground="?attr/selectableItemBackground"
-                    app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="@dimen/_20sdp"
-                    app:cardElevation="@dimen/_2sdp"
-                    app:strokeColor="#DDDDDD"
-                    app:strokeWidth="1dp">
-
+                    android:foreground="?attr/selectableItemBackground">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-
+                        android:gravity="center">
                         <ImageView
-                            android:layout_width="@dimen/_18sdp"
-                            android:layout_height="@dimen/_18sdp"
-                            android:src="@drawable/google"
-                            app:tint="@color/text_primary" />
-
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/google" />
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/_8sdp"
-                            android:text="Google"
-                            android:textColor="@color/text_primary"
+                            android:layout_marginStart="10dp"
+                            android:text="Sign in with Google"
+                            android:textColor="#444444"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Sign Up Link -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvSignUp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_25sdp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="New User? "
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:id="@+id/tvSignUp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Create Account"
-                        android:textColor="@color/colorPrimary"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
+                    android:layout_marginTop="@dimen/_20sdp"
+                    android:paddingBottom="@dimen/_20sdp"
+                    android:text="Don't have an account? Sign Up"
+                    android:textColor="@color/text_primary" />
             </LinearLayout>
-
         </LinearLayout>
     </ScrollView>
-
 </RelativeLayout>
